@@ -27,7 +27,7 @@ None of these files contains a key, token, or account data.
    - `03` `GET /.well-known/agent-card.json`: static discovery metadata. Use MCP or REST; there is no A2A task transport.
    - `04` `POST /mcp` with JSON-RPC method `tools/list` (read-only, not `tools/call`). No account is needed for the public catalog.
 2. Compare the inventories. Do not pin an integration to a fixed number of tools.
-3. To connect an MCP client, merge only the named server entry from `vscode-mcp.example.json` or `qwen-code.example.json` into your existing configuration. Do not overwrite the file.
+3. To connect an MCP client, merge only the named server entry from `vscode-mcp.example.json` or `qwen-code.example.json` into your existing configuration. Do not overwrite the file. For Cline, use the `cline_mcp_settings.json` snippet in the Cline section below instead.
 4. First prompt: "List the public lookup operations only. Don't create or change anything."
 
 Adding an MCP server in an IDE makes its tools discoverable. Do not grant owner access or invoke write tools just to test discovery. Owner tools require a registered account (Bearer API key or OAuth). Never paste API keys or tokens into chat, prompts, or a repository.
@@ -40,10 +40,35 @@ Adding an MCP server in an IDE makes its tools discoverable. Do not grant owner 
    - `03` `GET /.well-known/agent-card.json`：静态发现元数据。请使用 MCP 或 REST；不提供 A2A 任务传输。
    - `04` `POST /mcp`，JSON-RPC 方法为 `tools/list`（只读，不是 `tools/call`）。公开工具目录无需账号。
 2. 对比各处列出的工具。不要把集成固定在某个工具数量上。
-3. 连接 MCP 客户端时，只把 `vscode-mcp.example.json` 或 `qwen-code.example.json` 中命名的服务条目合并进现有配置，不要覆盖整个文件。
+3. 连接 MCP 客户端时，只把 `vscode-mcp.example.json` 或 `qwen-code.example.json` 中命名的服务条目合并进现有配置，不要覆盖整个文件。若使用 Cline，请改用下方 Cline 章节中的 `cline_mcp_settings.json` 配置片段。
 4. 首次提示：“请列出可公开查询的工具，不要创建或修改任何内容。”
 
 在 IDE 中添加 MCP 服务后，其工具即可被发现。仅为测试发现功能时，请勿授予所有者权限或调用写入类工具。所有者工具需要已注册账号（Bearer API 密钥或 OAuth）。请勿把 API 密钥或令牌粘贴到聊天、提示词或代码仓库中。
+
+## Cline (`cline_mcp_settings.json`)
+
+Merge only the `"duan-online"` entry into `mcpServers` in your existing `cline_mcp_settings.json` (do not overwrite the file):
+
+```json
+{
+  "mcpServers": {
+    "duan-online": {
+      "type": "streamableHttp",
+      "url": "https://xn--s7y.xn--3ds443g/mcp"
+    }
+  }
+}
+```
+
+- `"type": "streamableHttp"` is required. Omitting `type` causes Cline to fall back to legacy SSE (`GET /mcp`, HTTP 405). Do not copy `vscode-mcp.example.json` (`servers`, `"type": "http"`) or `qwen-code.example.json` (`httpUrl`) into Cline.
+- Public discovery (`tools/list` and public short-link lookup operations) requires no API key, headers, or account. Owner tools require a registered account (Bearer API key or OAuth).
+- First prompt: "List the public lookup operations only. Don't create or change anything."
+
+在现有 `cline_mcp_settings.json` 的 `mcpServers` 中仅合并 `"duan-online"` 条目，不要覆盖整个文件：
+
+- 必须保留 `"type": "streamableHttp"`。省略 `type` 会导致 Cline 回退到旧版 SSE（`GET /mcp`，返回 HTTP 405）。请勿将 `vscode-mcp.example.json` 或 `qwen-code.example.json` 直接复制到 Cline 中。
+- 公开工具目录发现与短链接公开查询无需 API 密钥、请求头或账号。所有者工具需要已注册账号（Bearer API 密钥或 OAuth）。
+- 首次提示：“请列出可公开查询的工具，不要创建或修改任何内容。”
 
 ## MCP protocol version · MCP 协议版本
 
@@ -64,6 +89,7 @@ The header value and the `_meta` value must agree. A `MCP-Protocol-Version: 2026
 | Postman (collection import) | `Duan-Discovery.postman_collection.json` | Collection validates against the Postman v2.1 schema. The four requests were exercised against the server code of `main` in-process. Postman UI import and publisher verification not yet done. |
 | VS Code | `vscode-mcp.example.json` | Configuration shape matches VS Code docs. Clean install, cancel, reconnect and public read not yet tested on a current VS Code version. |
 | Qwen Code | `qwen-code.example.json` | Configuration shape matches Qwen Code docs (`httpUrl`). Not yet tested on a current Qwen Code version. |
+| Cline | `README.md` (`cline_mcp_settings.json` snippet) | Configuration shape matches Cline docs and source (`mcpServers`, `type: "streamableHttp"`). Not yet tested in a live Cline client. |
 
 ## Report a problem · 报告问题
 

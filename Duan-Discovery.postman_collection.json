@@ -1,0 +1,83 @@
+{
+  "info": {
+    "name": "短.在线 | Short links + QR: REST and MCP discovery",
+    "description": "Explore which link and QR tools are available. No key, login or new link. These four requests read public service data. 仅查询公开信息，不创建短链接。 Owner tools require an account. REST docs: https://xn--s7y.xn--3ds443g/en/docs · MCP docs: https://xn--s7y.xn--3ds443g/en/docs/mcp · MCP 文档（中文）: https://xn--s7y.xn--3ds443g/zh-cn/docs/mcp",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 · Check current capabilities / 查看可用功能",
+      "request": {
+        "url": "https://xn--s7y.xn--3ds443g/v1/capabilities",
+        "method": "GET",
+        "description": "Find interface_capabilities.mcp and check authentication for resolve_short_url vs shorten_url.",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "02 · Open the REST contract / 查看接口定义",
+      "request": {
+        "url": "https://xn--s7y.xn--3ds443g/openapi.json",
+        "method": "GET",
+        "description": "OpenAPI JSON. Inspect the batch limit, alias rules and campaign endpoints.",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "03 · Find the supported interfaces / 查看接入方式",
+      "request": {
+        "url": "https://xn--s7y.xn--3ds443g/.well-known/agent-card.json",
+        "method": "GET",
+        "description": "Static discovery metadata. Use MCP or REST; there is no A2A task transport.",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "04 · Read the MCP catalog / 查看 MCP 工具列表",
+      "request": {
+        "url": "https://xn--s7y.xn--3ds443g/mcp",
+        "method": "POST",
+        "description": "Read-only POST, no tools/call. Inspect prepare_campaign_pack and retry_campaign_pack. The server may expose more tools over time. Uses the MCP 2026-07-28 per-request envelope: the MCP-Protocol-Version header and the io.modelcontextprotocol/protocolVersion value in params._meta must both be 2026-07-28, and the Mcp-Method header must match the body method. A 2026-07-28 header without the envelope is rejected (HTTP 400). Older clients can use the legacy initialize handshake (2025-11-25 and earlier).",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          },
+          {
+            "key": "MCP-Protocol-Version",
+            "value": "2026-07-28"
+          },
+          {
+            "key": "Mcp-Method",
+            "value": "tools/list"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/list\",\n  \"params\": {\n    \"_meta\": {\n      \"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\",\n      \"io.modelcontextprotocol/clientInfo\": {\n        \"name\": \"duan-public-catalog-example\",\n        \"version\": \"1.0.0\"\n      },\n      \"io.modelcontextprotocol/clientCapabilities\": {}\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
